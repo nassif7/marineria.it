@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "551983463752",
+    "project_id": "marineria-6dec1",
+    "storage_bucket": "marineria-6dec1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:551983463752:android:20d12de87a6fd66200c77d",
+        "android_client_info": {
+          "package_name": "marineria.it"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDK2S0VlMS4_Vg0nUsAq0O4wvpf-5QxXJ0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
