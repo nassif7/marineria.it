@@ -186,7 +186,9 @@
     "no-saved-offers": "Non hai ancora salvato nessuna offerta",
     "no-applied-offers": "Non ti sei ancora candidato a nessuna offerta",
     "why-cant-apply": "Non posso candidarmi, perché?",
-    "profile-not-published": "Il tuo profilo non è pubblicato"
+    "profile-not-published": "Il tuo profilo non è pubblicato",
+    "profile-not-published-description": "Il tuo profilo deve essere pubblicato per candidarti alle offerte e per vedere perché un'offerta non corrisponde. Aggiorna il tuo profilo oppure contatta il nostro supporto se hai bisogno di aiuto.",
+    "update-your-profile": "Aggiorna il tuo profilo"
   },
   "search-screen": {
     "search-id": "Search ID",
