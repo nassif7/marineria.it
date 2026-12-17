@@ -27,6 +27,7 @@ import { C } from '@/components/appUI/tokens'
 import { getLocalizedOfferTitle, getOfferBoardingDisplay } from '@/utils/offerUtils'
 import { formatSalary } from '@/utils/formatters'
 import NotApplicableModal from './NotApplicableModal'
+import ProfileNotPublishedModal from './ProfileNotPublishedModal'
 import ApplyModal from './ApplyModal'
 import ContactRecruiterModal from './ContactRecruiterModal'
 
@@ -87,6 +88,7 @@ export default function OfferDetailsScreen({ isModal }: Props) {
   const { isSaved: checkSaved, toggleSaved } = useSavedOffers()
   const isSaved = offerId ? checkSaved(offerId) : false
   const [showNotApplicable, setShowNotApplicable] = useState(false)
+  const [showProfileNotPublished, setShowProfileNotPublished] = useState(false)
   const [showApply, setShowApply] = useState(false)
   const [showContactRecruiter, setShowContactRecruiter] = useState(false)
   const [pendingReasons, setPendingReasons] = useState(false)
@@ -227,11 +229,18 @@ export default function OfferDetailsScreen({ isModal }: Props) {
   const isMatching = !!offer?.offerApplicable
   const alreadyApplied = !!offer?.alreadyApplied
   const canApply = isCvPublished && !alreadyApplied && isMatching
+  // An unpublished CV can neither apply nor get "why not matching" reasons (the API rejects it),
+  // so the button explains that instead and opens a modal pointing to the profile and support.
+  // Wait for the crew profile to load so it doesn't flash while `published` is still unknown.
+  const isProfileUnpublished = !!user && !isCvPublished && !alreadyApplied
+  const isApplyDisabled = alreadyApplied
   const applyLabel = alreadyApplied
     ? t('already-applied', { ns: 'offer-screen' })
-    : isMatching
-      ? t('apply-for-this-position', { ns: 'offer-screen' })
-      : t('not-matching-why', { ns: 'offer-screen' })
+    : isProfileUnpublished
+      ? t('profile-not-published', { ns: 'offer-screen' })
+      : isMatching
+        ? t('apply-for-this-position', { ns: 'offer-screen' })
+        : t('not-matching-why', { ns: 'offer-screen' })
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -369,11 +378,17 @@ export default function OfferDetailsScreen({ isModal }: Props) {
               <Pressable
                 style={[
                   ds.applyBtn,
-                  !isMatching && !alreadyApplied && ds.applyBtnSecondary,
-                  alreadyApplied && ds.applyBtnDisabled,
+                  (!isMatching || isProfileUnpublished) && !isApplyDisabled && ds.applyBtnSecondary,
+                  isApplyDisabled && ds.applyBtnDisabled,
                 ]}
-                onPress={pendingReasons || alreadyApplied ? undefined : handleApply}
-                disabled={pendingReasons || alreadyApplied}
+                onPress={
+                  pendingReasons || isApplyDisabled
+                    ? undefined
+                    : isProfileUnpublished
+                      ? () => setShowProfileNotPublished(true)
+                      : handleApply
+                }
+                disabled={pendingReasons || isApplyDisabled}
               >
                 {pendingReasons && <ActivityIndicator color="#FFFFFF" style={ds.btnSpinner} />}
                 <Text style={[ds.applyBtnText, !isMatching && ds.applyBtnTextSecondary]}>{applyLabel}</Text>
@@ -389,6 +404,7 @@ export default function OfferDetailsScreen({ isModal }: Props) {
         )}
       </View>
 
+      <ProfileNotPublishedModal visible={showProfileNotPublished} onClose={() => setShowProfileNotPublished(false)} />
       <NotApplicableModal
         visible={showNotApplicable}
         onClose={() => setShowNotApplicable(false)}

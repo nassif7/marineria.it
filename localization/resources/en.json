@@ -186,7 +186,9 @@
     "no-saved-offers": "You haven't saved any offers yet",
     "no-applied-offers": "You haven't applied to any offers yet",
     "why-cant-apply": "Can't apply, why?",
-    "profile-not-published": "Your profile is not published"
+    "profile-not-published": "Your profile is not published",
+    "profile-not-published-description": "Your profile needs to be published to apply for job offers and to see why an offer doesn't match. Update your profile, or contact our support team if you need help.",
+    "update-your-profile": "Update your profile"
   },
   "search-screen": {
     "search-id": "Search ID",
