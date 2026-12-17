@@ -128,8 +128,10 @@ export async function registerForPushNotificationsAsync(options: { silent?: bool
           projectId,
         })
       ).data
-    } catch {
+    } catch (e) {
       pushToken = undefined
+      // Dev-only: surface why the token fetch failed (e.g. FCM not configured on Android)
+      if (__DEV__ && !silent) Alert.alert('Push token error', String((e as Error)?.message ?? e))
     }
   } else if (!silent) {
     Alert.alert('Must use physical device for Push Notifications')
