@@ -96,18 +96,39 @@ export default function OfferDetailsScreen({ isModal }: Props) {
   //   queryFn: () => getWhyCanNotApply(parseInt(offerId as string), token, language),
   //   enabled: pendingReasons,
   // })
-  const { data: whyCanNotApplyReasons, isFetching: isFetchingReasons } = useQuery({
+  const {
+    data: whyCanNotApplyReasons,
+    isFetching: isFetchingReasons,
+    error: reasonsError,
+  } = useQuery({
     queryKey: ['whyCanNotApply', offerId],
     queryFn: () => getWhyCanNotApplyPost(parseInt(offerId as string), token, language),
     enabled: pendingReasons,
+    // A rejected request (e.g. 400 "User not published") won't change on retry; fail fast instead.
+    retry: false,
   })
 
   useEffect(() => {
-    if (pendingReasons && !isFetchingReasons && whyCanNotApplyReasons) {
+    if (!pendingReasons || isFetchingReasons) return
+    if (reasonsError) {
+      setPendingReasons(false)
+      const apiMessage =
+        reasonsError instanceof ApiError && reasonsError.title !== 'unknown-error' ? reasonsError.title : null
+      // The backend refuses to compute reasons for an unpublished CV; show a translated message instead of its raw English text.
+      const message =
+        apiMessage?.trim().toLowerCase() === 'user not published'
+          ? t('profile-not-published', { ns: 'offer-screen' })
+          : apiMessage
+      showToast({
+        emphasize: 'error',
+        title: t('error', { ns: 'common', defaultValue: 'Error' }),
+        description: message ?? t('unknown-error', { ns: 'common' }),
+      })
+    } else if (whyCanNotApplyReasons) {
       setPendingReasons(false)
       setShowNotApplicable(true)
     }
-  }, [pendingReasons, isFetchingReasons, whyCanNotApplyReasons])
+  }, [pendingReasons, isFetchingReasons, whyCanNotApplyReasons, reasonsError, showToast, t])
 
   // const { isLoading, isSuccess, isError, isRefetching, refetch, data } = useQuery({
   //   queryKey: ['offer', offerId],
